@@ -199,21 +199,21 @@ export default function ImageAnalysisPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4 space-y-8">
+    <div className="max-w-4xl mx-auto py-6 md:py-10 px-4 space-y-6">
       <div className="flex items-center gap-3">
         <Button variant="secondary" size="sm" onClick={() => router.push('/')}>
           <ArrowLeft className="h-4 w-4 mr-1" /> Back
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-[#0f172a]">Image Analyzer</h1>
-          <p className="text-sm text-[#64748b]">Honest Visual & Multispectral Analysis</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-brand-neutral-900">Upload your image</h1>
+          <p className="text-sm text-brand-neutral-700">Upload an image from your satellite or aerial data.</p>
         </div>
       </div>
 
       {selectedFiles.length === 0 ? (
         <div
-          className={`border-2 border-dashed rounded-xl p-12 text-center transition-colors cursor-pointer ${
-            dragOver ? 'border-[#3b82f6] bg-[#eff6ff]' : 'border-[#cbd5e1] hover:border-[#94a3b8] hover:bg-[#f8fafc]'
+          className={`border-2 border-dashed rounded-brand-lg p-10 md:p-14 text-center transition-colors cursor-pointer bg-white ${
+            dragOver ? 'border-brand-blue-500 bg-brand-blue-50/50' : 'border-brand-neutral-200 hover:border-brand-neutral-300 hover:bg-brand-neutral-50'
           }`}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
@@ -228,12 +228,17 @@ export default function ImageAnalysisPage() {
             multiple
             onChange={(e) => e.target.files && handleFiles(e.target.files)}
           />
-          <div className="w-16 h-16 bg-[#f1f5f9] rounded-full flex items-center justify-center mx-auto mb-4">
-            <Layers className="h-8 w-8 text-[#64748b]" />
+          <div className="w-14 h-14 bg-brand-blue-50 text-brand-blue-700 rounded-full flex items-center justify-center mx-auto mb-3">
+            <Upload className="h-7 w-7" />
           </div>
-          <h3 className="text-lg font-semibold text-[#0f172a] mb-2">Upload Sentinel-2 Bands or Image</h3>
-          <p className="text-sm text-[#64748b] mb-6">Select multiple GeoTIFF bands (B02, B03, B04, B08) or a single JPG/PNG</p>
-          <Button variant="secondary">Browse Files</Button>
+          <h3 className="text-lg font-bold text-brand-neutral-900 mb-1">Upload an image</h3>
+          <p className="text-sm text-brand-neutral-700 mb-5 max-w-md mx-auto">
+            Have a satellite image, aerial photo, or map crop? Upload it to analyze land cover.
+          </p>
+          <Button variant="secondary" size="md">Browse Files</Button>
+          <p className="text-[11px] text-brand-neutral-700 mt-4">
+            Supports PNG, JPG, or multispectral GeoTIFF bands (B02, B03, B04, B08)
+          </p>
         </div>
       ) : (
         <div className="space-y-6">

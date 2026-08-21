@@ -32,17 +32,17 @@ export const en = {
   },
 
   home: {
-    welcome: 'Welcome to SolveNest',
-    tagline: 'Understand what is changing in your area using satellite imagery. No technical knowledge required.',
-    exploreTitle: 'Explore your area',
-    selectAreaTitle: 'Select an Area',
-    selectAreaDesc: 'Choose a region on the map to monitor vegetation, water, or building changes.',
-    selectAreaBtn: 'Choose from map',
-    uploadTitle: 'Upload an Image',
-    uploadDesc: "Upload an image to understand what's happening in your area.",
-    uploadBtn: 'Upload files',
+    heading: 'Explore your area',
+    subheading: 'Understand what is changing around you using satellite imagery.',
+    noTechRequired: 'No technical knowledge required.',
+    exploreAreaTitle: 'Explore an area',
+    exploreAreaDesc: 'Choose a place on the map and see what is changing.',
+    choosePlaceBtn: 'Choose a place',
+    uploadImageTitle: 'Upload an image',
+    uploadImageDesc: 'Have your own satellite or aerial image? Upload it for analysis.',
+    uploadImageBtn: 'Upload an image',
     recentActivity: 'Recent activity',
-    viewAllHistory: 'View all history',
+    viewAll: 'View all',
   },
 
   selectArea: {

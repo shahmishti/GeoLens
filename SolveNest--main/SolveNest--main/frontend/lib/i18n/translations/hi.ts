@@ -35,17 +35,17 @@ export const hi: TranslationMap = {
   },
 
   home: {
-    welcome: 'SolveNest में आपका स्वागत है',
-    tagline: 'उपग्रह चित्रों से अपने क्षेत्र में हो रहे बदलावों को समझें। कोई तकनीकी ज्ञान आवश्यक नहीं।',
-    exploreTitle: 'अपना क्षेत्र देखें',
-    selectAreaTitle: 'क्षेत्र चुनें',
-    selectAreaDesc: 'वनस्पति, जल, या इमारतों में बदलाव देखने के लिए मानचित्र पर कोई क्षेत्र चुनें।',
-    selectAreaBtn: 'मानचित्र से चुनें',
-    uploadTitle: 'चित्र अपलोड करें',
-    uploadDesc: 'अपने क्षेत्र में क्या हो रहा है यह जानने के लिए चित्र अपलोड करें।',
-    uploadBtn: 'फ़ाइलें अपलोड करें',
+    heading: 'अपना क्षेत्र देखें',
+    subheading: 'उपग्रह चित्रों से अपने आस-पास हो रहे बदलावों को समझें।',
+    noTechRequired: 'कोई तकनीकी ज्ञान आवश्यक नहीं।',
+    exploreAreaTitle: 'कोई क्षेत्र देखें',
+    exploreAreaDesc: 'मानचित्र पर कोई स्थान चुनें और देखें कि क्या बदल रहा है।',
+    choosePlaceBtn: 'स्थान चुनें',
+    uploadImageTitle: 'चित्र अपलोड करें',
+    uploadImageDesc: 'क्या आपके पास अपनी उपग्रह या हवाई तस्वीर है? विश्लेषण के लिए अपलोड करें।',
+    uploadImageBtn: 'चित्र अपलोड करें',
     recentActivity: 'हाल की गतिविधि',
-    viewAllHistory: 'सारा इतिहास देखें',
+    viewAll: 'सभी देखें',
   },
 
   selectArea: {

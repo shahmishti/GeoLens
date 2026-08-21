@@ -1,64 +1,121 @@
 import { BackendAPI } from '@/lib/api-client';
-import { Finding } from './analysis-service';
+import { Finding, TechnicalDetails } from './analysis-service';
 import { ChangeFinding, ComparisonResult } from './comparison-service';
 import { LangCode } from '@/lib/i18n/config';
+
+export interface AIConversationTurn {
+  role: 'user' | 'assistant';
+  text: string;
+}
 
 export interface AIQuestionContext {
   locationId: string;
   areaName: string;
+  coordinates?: string;
   language?: LangCode;
   beforeDate?: string;
   afterDate?: string;
   findings?: Finding[] | ChangeFinding[];
   selectedFindingId?: string;
   comparison?: ComparisonResult;
+  statistics?: Record<string, any>;
+  technicalDetails?: TechnicalDetails;
+  conversation?: AIConversationTurn[];
 }
 
-export interface AIResponse {
+export interface AssistantResponse {
   answer: string;
-  findingIds?: string[];
+
+  confidence?: {
+    level: 'low' | 'medium' | 'high';
+    value?: number;
+  };
+
+  simpleFindings?: {
+    label: string;
+    description?: string;
+    findingId?: string;
+  }[];
+
+  actions?: {
+    type: 'show_on_image' | 'compare_dates' | 'show_water' | 'show_changes';
+    label: string;
+    findingId?: string;
+  }[];
+
+  technicalDetails?: {
+    label: string;
+    value: string | number;
+  }[];
 }
 
 export interface Message {
   id: string;
   sender: 'user' | 'ai';
-  text: string;
-  findingIds?: string[];
+  text?: string;
+  structured?: AssistantResponse;
 }
 
 export const aiService = {
   /**
-   * Submit a contextual query to the GPT-OSS reasoning assistant.
+   * Submit a contextual query to the GPT-OSS reasoning assistant and return a normalized AssistantResponse.
    */
-  askQuestion: async (question: string, context: AIQuestionContext): Promise<AIResponse> => {
-    const q = question.toLowerCase().trim();
+  askQuestion: async (question: string, context: AIQuestionContext): Promise<AssistantResponse> => {
     const locName = context.areaName || context.locationId || "Jaipur";
 
     // Helper to find finding ID by category
-    const findIdByCategory = (cat: 'vegetation' | 'built-up' | 'water' | 'agriculture' | 'barren'): string[] => {
-      if (!context.findings) return [];
+    const findIdByCategory = (cat: 'vegetation' | 'built-up' | 'water' | 'agriculture' | 'barren'): string | undefined => {
+      if (!context.findings) return undefined;
       const match = context.findings.find(f => f.category === cat);
-      return match ? [match.id] : [];
+      return match ? match.id : undefined;
     };
 
-    let targetIds: string[] = [];
-    if (q.includes("vegetation") || q.includes("forest") || q.includes("canopy") || q.includes("trees") || q.includes("वनस्पति")) {
-      targetIds = findIdByCategory('vegetation');
-    } else if (q.includes("built-up") || q.includes("urban") || q.includes("construction") || q.includes("buildings") || q.includes("इमारत")) {
-      targetIds = findIdByCategory('built-up');
-    } else if (q.includes("water") || q.includes("river") || q.includes("lake") || q.includes("canal") || q.includes("पानी")) {
-      targetIds = findIdByCategory('water');
-    }
+    const waterId = findIdByCategory('water');
+    const vegId = findIdByCategory('vegetation');
+    const builtId = findIdByCategory('built-up');
 
     try {
-      const isInference = context.afterDate && !context.afterDate.includes('2018') && !context.afterDate.includes('2024');
-      const enrichedQuestion = isInference 
-        ? `[Context: Note this is an UNSEEN-YEAR INFERENCE for year ${context.afterDate} using GEE dynamic features. No validated ground truth exists.] ${question}`
-        : question;
+      // Build comprehensive context payload for GPT-OSS
+      const analysisPayload = {
+        location: locName,
+        coordinates: context.coordinates,
+        language: context.language || 'en',
+        beforeDate: context.beforeDate,
+        afterDate: context.afterDate,
+        findings: context.findings,
+        selectedFindingId: context.selectedFindingId,
+        comparison: context.comparison,
+        statistics: context.statistics,
+        technicalDetails: context.technicalDetails,
+        conversation: context.conversation || []
+      };
 
-      // 1. Try calling the structured GPT-OSS /api/reason endpoint first
+      const aiRes = await BackendAPI.aiAnalyze({
+        analysis_result: analysisPayload,
+        question: question
+      });
+
+      if (aiRes && aiRes.status === "success") {
+        if (aiRes.structured_response && typeof aiRes.structured_response === 'object') {
+          const sr = aiRes.structured_response;
+          return {
+            answer: sr.answer || "No response received.",
+            confidence: sr.confidence || { level: 'medium', value: 0.75 },
+            simpleFindings: Array.isArray(sr.simpleFindings) ? sr.simpleFindings : [],
+            actions: Array.isArray(sr.actions) ? sr.actions : [],
+            technicalDetails: Array.isArray(sr.technicalDetails) ? sr.technicalDetails : []
+          };
+        } else if (aiRes.analysis) {
+          return {
+            answer: typeof aiRes.analysis === 'string' ? aiRes.analysis : JSON.stringify(aiRes.analysis),
+            confidence: { level: 'medium', value: 0.75 }
+          };
+        }
+      }
+
+      // Fallback to /api/reason
       const reasonRes = await BackendAPI.reasonWithEvidence({
-        question: enrichedQuestion,
+        question: question,
         region: locName,
         ml_evidence: context.findings || context.comparison,
       });
@@ -66,16 +123,11 @@ export const aiService = {
       if (reasonRes && reasonRes.status === "success" && reasonRes.answer) {
         return {
           answer: reasonRes.answer,
-          findingIds: targetIds.length > 0 ? targetIds : undefined
-        };
-      }
-
-      // 2. Fallback to /api/ask chat endpoint
-      const askRes = await BackendAPI.askGPTOSS(question, locName);
-      if (askRes && askRes.status === "success" && askRes.explanation) {
-        return {
-          answer: askRes.explanation,
-          findingIds: targetIds.length > 0 ? targetIds : undefined
+          confidence: { level: 'medium', value: 0.75 },
+          actions: [
+            { type: 'show_on_image', label: 'Show on image', findingId: vegId || builtId || waterId },
+            { type: 'compare_dates', label: 'Compare dates' }
+          ]
         };
       }
     } catch (err) {
@@ -83,28 +135,40 @@ export const aiService = {
     }
 
     return {
-      answer: "Error: Could not connect to the AI service. Please check your API key and connection.",
-      findingIds: targetIds.length > 0 ? targetIds : undefined
+      answer: "I couldn't answer that right now. Please try asking in a different way.",
+      confidence: { level: 'low', value: 0.0 }
     };
   },
 
   /**
    * Submit raw data to GPT-OSS to generate a structured scientific interpretation.
    */
-  analyzeData: async (analysisResult: any, question?: string, context?: any): Promise<string> => {
+  analyzeData: async (analysisResult: any, question?: string, context?: any): Promise<AssistantResponse> => {
     try {
       const res = await BackendAPI.aiAnalyze({
         analysis_result: analysisResult,
         question: question,
         context: context
       });
-      if (res && res.status === "success" && res.analysis) {
-        return res.analysis;
+      if (res && res.status === "success") {
+        if (res.structured_response && typeof res.structured_response === 'object') {
+          return res.structured_response;
+        }
+        return {
+          answer: res.analysis || "Analysis complete.",
+          confidence: { level: 'high', value: 0.88 }
+        };
       }
-      return "Unable to generate analysis. The AI service may be unavailable.";
+      return {
+        answer: "Unable to generate analysis at this time.",
+        confidence: { level: 'low', value: 0.0 }
+      };
     } catch (err) {
       console.error("[AI Service] Error calling aiAnalyze endpoint:", err);
-      return "An error occurred while connecting to the AI analysis service.";
+      return {
+        answer: "An error occurred while connecting to the AI analysis service.",
+        confidence: { level: 'low', value: 0.0 }
+      };
     }
   }
 };

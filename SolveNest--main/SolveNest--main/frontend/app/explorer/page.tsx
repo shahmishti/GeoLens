@@ -392,101 +392,9 @@ const [searchQuery, setSearchQuery] = useState('');
             </div>
           </div>
 
-          {/* Coordinates */}
-          <div className="p-4 space-y-3 border-b border-[#e2e8f0]">
-            <h4 className="text-xs font-semibold text-[#64748b] uppercase tracking-wider">Coordinates</h4>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="text-xs text-[#64748b] mb-1 block">Latitude</label>
-                <input
-                  type="number"
-                  step="any"
-                  placeholder="20.5937"
-                  value={latInput}
-                  onChange={e => setLatInput(e.target.value)}
-                  className="w-full px-3 py-1.5 text-sm border border-[#e2e8f0] rounded-md focus:ring-2 focus:ring-[#10b981] outline-none"
-                />
-              </div>
-              <div>
-                <label className="text-xs text-[#64748b] mb-1 block">Longitude</label>
-                <input
-                  type="number"
-                  step="any"
-                  placeholder="78.9629"
-                  value={lonInput}
-                  onChange={e => setLonInput(e.target.value)}
-                  className="w-full px-3 py-1.5 text-sm border border-[#e2e8f0] rounded-md focus:ring-2 focus:ring-[#10b981] outline-none"
-                />
-              </div>
-            </div>
-            <Button size="sm" variant="outline" className="w-full" onClick={handleManualCoords}>
-              <Crosshair className="h-3.5 w-3.5 mr-1.5" /> Go to Coordinates
-            </Button>
-          </div>
-
-          {/* Date Range Selector */}
-          <div className="p-4 space-y-3 border-b border-[#e2e8f0]">
-            <div className="flex items-center justify-between">
-                <h4 className="text-xs font-semibold text-[#64748b] uppercase tracking-wider">Analysis Period</h4>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-xs text-[#64748b] mb-1 block">Start Date (DD/MM/YYYY)</label>
-                  <input
-                    type="text"
-                    value={startDate}
-                    onChange={e => setStartDate(e.target.value)}
-                    placeholder="01/01/2024"
-                    className="w-full px-3 py-1.5 text-sm border border-[#e2e8f0] rounded-md focus:ring-2 focus:ring-[#10b981] outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-[#64748b] mb-1 block">End Date (DD/MM/YYYY)</label>
-                  <input
-                    type="text"
-                    value={endDate}
-                    onChange={e => setEndDate(e.target.value)}
-                    placeholder="31/12/2024"
-                    className="w-full px-3 py-1.5 text-sm border border-[#e2e8f0] rounded-md focus:ring-2 focus:ring-[#10b981] outline-none"
-                  />
-                </div>
-            </div>
-            
-            <div>
-               <label className="text-xs text-[#64748b] mb-1 block">Presets</label>
-               <div className="flex flex-wrap gap-1">
-                   <button onClick={() => { setStartDate('01/01/2024'); setEndDate('31/12/2024'); }} className="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">2024</button>
-                   <button onClick={() => { setStartDate('01/01/2020'); setEndDate('31/12/2020'); }} className="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">2020</button>
-                   <button onClick={() => { setStartDate('01/01/2018'); setEndDate('31/12/2018'); }} className="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">2018</button>
-                   <button onClick={() => { 
-                       const today = new Date();
-                       const past = new Date(); past.setDate(today.getDate() - 30);
-                       const d = (d: Date) => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
-                       setStartDate(d(past)); setEndDate(d(today));
-                   }} className="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded">Last 30 Days</button>
-               </div>
-            </div>
-
-            <div className="mt-2">
-                <label className="text-xs text-[#64748b] mb-1 flex items-center justify-between">
-                    <span>Cloud Threshold (Max %): {cloudThreshold}%</span>
-                </label>
-                <input 
-                    type="range" 
-                    min="0" max="100" 
-                    value={cloudThreshold} 
-                    onChange={e => setCloudThreshold(parseInt(e.target.value))}
-                    className="w-full"
-                />
-            </div>
-
-            
-          </div>
-
           {/* Draw Tools */}
           <div className="p-4 space-y-3 border-b border-[#e2e8f0]">
-            <h4 className="text-xs font-semibold text-[#64748b] uppercase tracking-wider">Tools</h4>
+            <h4 className="text-xs font-semibold text-[#64748b] uppercase tracking-wider">Choose Area</h4>
             <div className="flex gap-2">
               <Button
                 size="sm"
@@ -494,7 +402,7 @@ const [searchQuery, setSearchQuery] = useState('');
                 className="flex-1"
                 onClick={() => setDrawMode('point')}
               >
-                <MapPin className="h-3.5 w-3.5 mr-1" /> Point
+                <MapPin className="h-3.5 w-3.5 mr-1" /> Select Point
               </Button>
               <Button
                 size="sm"
@@ -502,7 +410,7 @@ const [searchQuery, setSearchQuery] = useState('');
                 className="flex-1"
                 onClick={() => setDrawMode('polygon')}
               >
-                <Pentagon className="h-3.5 w-3.5 mr-1" /> Polygon
+                <Pentagon className="h-3.5 w-3.5 mr-1" /> Draw Area
               </Button>
             </div>
             <Button size="sm" variant="outline" className="w-full text-[#ef4444]" onClick={handleClearSelection}>
@@ -510,22 +418,110 @@ const [searchQuery, setSearchQuery] = useState('');
             </Button>
           </div>
 
-          {/* Analyze Button */}
-          <div className="p-4">
+          {/* Analyze Button (Primary Action) */}
+          <div className="p-4 border-b border-[#e2e8f0]">
             <Button
               size="lg"
               variant="primary"
-              className="w-full bg-[#10b981] hover:bg-[#059669] text-white"
+              className="w-full bg-[#10b981] hover:bg-[#059669] text-white font-semibold"
               onClick={handleAnalyze}
               disabled={isAnalyzing || (!selectedPoint && (!selectedPolygon || selectedPolygon.length < 3))}
             >
               {isAnalyzing ? (
                 <span className="flex items-center gap-2 text-sm"><span className="animate-spin">⟳</span> {getLoadingMessage()}</span>
               ) : (
-                <span className="flex items-center gap-2"><BarChart2 className="h-4 w-4" /> Analyze Area</span>
+                <span className="flex items-center gap-2"><BarChart2 className="h-4 w-4" /> Analyze This Area</span>
               )}
             </Button>
           </div>
+
+          {/* Advanced Options (Collapsible Progressive Disclosure) */}
+          <details className="group p-4 border-b border-[#e2e8f0] text-xs">
+            <summary className="flex items-center justify-between font-semibold text-[#64748b] uppercase tracking-wider cursor-pointer select-none py-1">
+              <span>Advanced options</span>
+              <ChevronDown className="h-4 w-4 group-open:rotate-180 transition-transform text-[#94a3b8]" />
+            </summary>
+
+            <div className="pt-3 space-y-4">
+              {/* Coordinates */}
+              <div className="space-y-2">
+                <span className="font-semibold text-slate-700 block">Coordinates</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[11px] text-[#64748b] mb-0.5 block">Latitude</label>
+                    <input
+                      type="number"
+                      step="any"
+                      placeholder="20.5937"
+                      value={latInput}
+                      onChange={e => setLatInput(e.target.value)}
+                      className="w-full px-2.5 py-1 text-xs border border-[#e2e8f0] rounded-md focus:ring-1 focus:ring-[#10b981] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] text-[#64748b] mb-0.5 block">Longitude</label>
+                    <input
+                      type="number"
+                      step="any"
+                      placeholder="78.9629"
+                      value={lonInput}
+                      onChange={e => setLonInput(e.target.value)}
+                      className="w-full px-2.5 py-1 text-xs border border-[#e2e8f0] rounded-md focus:ring-1 focus:ring-[#10b981] outline-none"
+                    />
+                  </div>
+                </div>
+                <Button size="sm" variant="outline" className="w-full mt-1 text-xs" onClick={handleManualCoords}>
+                  <Crosshair className="h-3 w-3 mr-1" /> Go to Coordinates
+                </Button>
+              </div>
+
+              {/* Date Range Selector */}
+              <div className="space-y-2">
+                <span className="font-semibold text-slate-700 block">Analysis Period</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[11px] text-[#64748b] mb-0.5 block">Start Date</label>
+                    <input
+                      type="text"
+                      value={startDate}
+                      onChange={e => setStartDate(e.target.value)}
+                      placeholder="01/01/2024"
+                      className="w-full px-2.5 py-1 text-xs border border-[#e2e8f0] rounded-md focus:ring-1 focus:ring-[#10b981] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] text-[#64748b] mb-0.5 block">End Date</label>
+                    <input
+                      type="text"
+                      value={endDate}
+                      onChange={e => setEndDate(e.target.value)}
+                      placeholder="31/12/2024"
+                      className="w-full px-2.5 py-1 text-xs border border-[#e2e8f0] rounded-md focus:ring-1 focus:ring-[#10b981] outline-none"
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1 pt-1">
+                  <button type="button" onClick={() => { setStartDate('01/01/2024'); setEndDate('31/12/2024'); }} className="px-2 py-0.5 text-[10px] bg-slate-100 hover:bg-slate-200 rounded">2024</button>
+                  <button type="button" onClick={() => { setStartDate('01/01/2020'); setEndDate('31/12/2020'); }} className="px-2 py-0.5 text-[10px] bg-slate-100 hover:bg-slate-200 rounded">2020</button>
+                  <button type="button" onClick={() => { setStartDate('01/01/2018'); setEndDate('31/12/2018'); }} className="px-2 py-0.5 text-[10px] bg-slate-100 hover:bg-slate-200 rounded">2018</button>
+                </div>
+              </div>
+
+              {/* Cloud Threshold */}
+              <div className="space-y-1">
+                <label className="text-[11px] text-[#64748b] flex items-center justify-between">
+                  <span>Cloud Threshold: {cloudThreshold}%</span>
+                </label>
+                <input 
+                  type="range" 
+                  min="0" max="100" 
+                  value={cloudThreshold} 
+                  onChange={e => setCloudThreshold(parseInt(e.target.value))}
+                  className="w-full"
+                />
+              </div>
+            </div>
+          </details>
 
           {/* Data Source Status */}
           <div className="mt-auto p-4 border-t border-[#e2e8f0] bg-[#f8fafc]">

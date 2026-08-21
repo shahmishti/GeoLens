@@ -526,8 +526,14 @@ def ai_analyze():
         return jsonify({"status": "error", "message": "No analysis context provided"}), 400
         
     try:
-        response_text = generate_ai_analysis(analysis_context, question)
-        return jsonify({"status": "success", "analysis": response_text})
+        response_obj = generate_ai_analysis(analysis_context, question)
+        if isinstance(response_obj, dict):
+            return jsonify({
+                "status": "success",
+                "structured_response": response_obj,
+                "analysis": response_obj.get("answer", "")
+            })
+        return jsonify({"status": "success", "analysis": response_obj})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 

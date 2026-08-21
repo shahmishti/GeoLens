@@ -597,7 +597,11 @@ function ViewerContent() {
                     context={{
                       locationId: location.id,
                       areaName: location.name,
-                      findings: analysisResult?.findings || []
+                      coordinates: location.coordinates ? String(location.coordinates) : undefined,
+                      findings: analysisResult?.findings || [],
+                      selectedFindingId: selectedFinding?.id,
+                      statistics: analysisResult?.statistics,
+                      technicalDetails: analysisResult?.technicalDetails
                     }}
                     onSelectFindingById={handleSelectFindingById}
                   />
